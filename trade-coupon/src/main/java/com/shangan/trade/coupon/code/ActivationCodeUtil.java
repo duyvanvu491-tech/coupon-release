@@ -25,11 +25,11 @@ public class ActivationCodeUtil {
         for(String code:strings){
             System.out.println(code);
         }
-        VerifyCode("2CZNXWNM2KZA");
-        VerifyCode("HIYGXFWM74MA");
-        VerifyCode("CUT2W36ICK4A");
-        VerifyCode("M3MKCPJFMBBA");
-        VerifyCode("M3MKCPJFMTVA");
+        VerifyCode("2CZNXWNM2KZA", password);
+        VerifyCode("HIYGXFWM74MA", password);
+        VerifyCode("CUT2W36ICK4A", password);
+        VerifyCode("M3MKCPJFMBBA", password);
+        VerifyCode("M3MKCPJFMTVA", password);
     }
 
     /**
@@ -108,8 +108,9 @@ public class ActivationCodeUtil {
     /**
      * 验证兑换码
      * @param code
+     * @param password 生成兑换码时使用的密码
      */
-    public static boolean VerifyCode(String code ){
+    public static boolean VerifyCode(String code, String password ){
         byte[] bytes = new byte[code.length()];
 
         //首先遍历字符串从字符表中获取相应的二进制数据

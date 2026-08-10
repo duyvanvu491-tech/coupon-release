@@ -4,9 +4,11 @@ import com.shangan.trade.coupon.service.CouponSendService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 
-import java.util.Set;
+import java.util.HashSet;
+import java.util.List;
 
 @Controller
 public class CouponSendServiceController {
@@ -16,10 +18,6 @@ public class CouponSendServiceController {
 
     /**
      * 同步发券
-     *
-     * @param batchId
-     * @param userId
-     * @return
      */
     @RequestMapping("/coupon/sendUserCouponSyn")
     @ResponseBody
@@ -29,10 +27,6 @@ public class CouponSendServiceController {
 
     /**
      * 同步发券(使用了分布式锁)
-     *
-     * @param batchId
-     * @param userId
-     * @return
      */
     @RequestMapping("/coupon/sendUserCouponSynWithLock")
     @ResponseBody
@@ -42,14 +36,11 @@ public class CouponSendServiceController {
 
     /**
      * 批量给用户发放优惠券
-     *
-     * @param batchId
-     * @param userIdSet
-     * @return
      */
     @RequestMapping("/coupon/sendUserCouponBatch")
     @ResponseBody
-    boolean sendUserCouponBatch(long batchId, Set<Long> userIdSet){
-        return couponSendService.sendUserCouponBatch(batchId,userIdSet);
+    boolean sendUserCouponBatch(@RequestParam("batchId") long batchId,
+                                @RequestParam("userIdSet") List<Long> userIdSet){
+        return couponSendService.sendUserCouponBatch(batchId,new HashSet<>(userIdSet));
     }
 }

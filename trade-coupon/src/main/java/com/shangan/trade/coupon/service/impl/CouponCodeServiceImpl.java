@@ -55,7 +55,7 @@ public class CouponCodeServiceImpl implements CouponCodeService {
     public boolean userCouponCode(long userId, String couponCode) {
         log.info("userCouponCode useId:{} couponCode:{}", userId, couponCode);
         //1.校验这个优惠券码是不是，我们生成的
-        boolean res = ActivationCodeUtil.VerifyCode(couponCode);
+        boolean res = ActivationCodeUtil.VerifyCode(couponCode, password);
         if (!res) {
             throw new BizException("无效的兑换码");
         }

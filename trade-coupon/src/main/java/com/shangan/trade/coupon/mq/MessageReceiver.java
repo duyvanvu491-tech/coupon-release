@@ -67,9 +67,9 @@ public class MessageReceiver {
 
                 //当前的这个业务已经执行，存到幂等表中
                 IdempotentTask idempotentTask = new IdempotentTask();
-                idempotentTaskQuery.setBizType(task.getBizType());
-                idempotentTaskQuery.setBizId(task.getBizId());
-                idempotentTaskQuery.setCreateTime(new Date());
+                idempotentTask.setBizType(task.getBizType());
+                idempotentTask.setBizId(task.getBizId());
+                idempotentTask.setCreateTime(new Date());
 
                 //step5:消费过的消息，存入幂等表中
                 idempotentTaskDao.insertIdempotentTask(idempotentTask);

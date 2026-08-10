@@ -100,8 +100,12 @@ public class CouponSendServiceImpl implements CouponSendService {
         }
         //6.插入一个券过期提醒任务
         //将JSON中的rule规则，转化成CouponRule对象
-        CouponRule couponRule = JSON.parseObject(couponBatch.getRule(), CouponRule.class);
-        couponRemindService.insertCouponRemindTask(userId,coupon.getId(),couponRule);
+        try {
+            CouponRule couponRule = JSON.parseObject(couponBatch.getRule(), CouponRule.class);
+            couponRemindService.insertCouponRemindTask(userId, coupon.getId(), couponRule);
+        } catch (Exception e) {
+            log.warn("插入券过期提醒任务失败，继续发券: batchId={}, userId={}", batchId, userId, e);
+        }
         return true;
     }
 
@@ -111,6 +115,10 @@ public class CouponSendServiceImpl implements CouponSendService {
         coupon.setCouponName(couponBatch.getCouponName());
         coupon.setCreateTime(new Date());
         coupon.setBatchId(couponBatch.getId());
+        coupon.setReceivedTime(new Date());
+        //默认未使用
+        coupon.setStatus(0);
+
         String rule = couponBatch.getRule();
         if (StringUtils.isEmpty(rule)) {
             log.error("couponBatch rule is empty batchId={} userId={}", couponBatch.getId(), userId);
@@ -120,11 +128,19 @@ public class CouponSendServiceImpl implements CouponSendService {
         /*
          * 将JSON中的rule规则，转化成CouponRule对象
          */
-        CouponRule couponRule = JSON.parseObject(rule, CouponRule.class);
-        coupon.setValidateTime(couponRule.getEndTime());
-        coupon.setReceivedTime(new Date());
-        //默认未使用
-        coupon.setStatus(0);
+        try {
+            CouponRule couponRule = JSON.parseObject(rule, CouponRule.class);
+            if (couponRule != null && couponRule.getEndTime() != null) {
+                coupon.setValidateTime(couponRule.getEndTime());
+            } else {
+                // 默认有效期30天
+                coupon.setValidateTime(new Date(System.currentTimeMillis() + 30L * 24 * 60 * 60 * 1000));
+            }
+        } catch (Exception e) {
+            log.warn("解析CouponRule失败，使用默认有效期: batchId={}, userId={}", couponBatch.getId(), userId, e);
+            coupon.setValidateTime(new Date(System.currentTimeMillis() + 30L * 24 * 60 * 60 * 1000));
+        }
+
         return coupon;
     }
 

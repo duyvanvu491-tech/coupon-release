@@ -198,7 +198,7 @@ public class ManagerController {
                     userIdSet.add(Long.valueOf(userId));
                 }
             }
-            couponFeignClient.sendUserCouponBatch(batchId, userIdSet);
+            couponFeignClient.sendUserCouponBatch(batchId, new ArrayList<>(userIdSet));
             modelAndView.addObject("resultInfo", "发放成功");
             modelAndView.setViewName("process_result");
         } catch (Exception ex) {

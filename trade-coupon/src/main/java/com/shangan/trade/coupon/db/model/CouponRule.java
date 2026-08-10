@@ -1,5 +1,6 @@
 package com.shangan.trade.coupon.db.model;
 
+import com.alibaba.fastjson.annotation.JSONField;
 import lombok.Data;
 
 import java.util.Date;
@@ -23,11 +24,13 @@ public class CouponRule {
     /**
      * 优惠券使用有效期开始时间
      */
+    @JSONField(format = "yyyy-MM-dd HH:mm:ss")
     private Date startTime;
 
     /**
      * 优惠券使用有效期结束时间
      */
+    @JSONField(format = "yyyy-MM-dd HH:mm:ss")
     private Date endTime;
 
     /**

@@ -7,7 +7,6 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
 import java.util.List;
-import java.util.Set;
 
 //FeignClient注解设置服务提供者名字，在consul注册中心注册的服务名字
 @FeignClient(name = "trade-coupon")
@@ -68,6 +67,6 @@ public interface CouponFeignClient {
      * @return
      */
     @RequestMapping("/coupon/sendUserCouponBatch")
-    boolean sendUserCouponBatch(@RequestParam("batchId") long batchId, @RequestParam("userIdSet") Set<Long> userIdSet);
+    boolean sendUserCouponBatch(@RequestParam("batchId") long batchId, @RequestParam("userIdSet") List<Long> userIdSet);
 
 }

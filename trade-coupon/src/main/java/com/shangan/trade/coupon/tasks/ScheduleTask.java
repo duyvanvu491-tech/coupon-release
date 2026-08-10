@@ -4,6 +4,7 @@ import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONObject;
 import com.shangan.trade.coupon.db.dao.IdempotentTaskDao;
 import com.shangan.trade.coupon.db.dao.TaskDao;
+import com.shangan.trade.coupon.db.model.IdempotentTask;
 import com.shangan.trade.coupon.db.model.SendCouponTaskModel;
 import com.shangan.trade.coupon.db.model.Task;
 import com.shangan.trade.coupon.service.CouponRemindService;
@@ -57,6 +58,15 @@ public class ScheduleTask {
     public void processFailedTask(Task task) {
         log.info("processFailedTask task:{}", JSON.toJSONString(task));
         SendCouponTaskModel sendCouponTaskModel = JSONObject.parseObject(task.getBizParam(), SendCouponTaskModel.class);
+        //重试前先校验幂等表，避免重复发券
+        IdempotentTask idempotentTaskQuery = idempotentTaskDao.queryIdempotentTaskByBiz(task.getBizType(), task.getBizId());
+        if (idempotentTaskQuery != null) {
+            log.error("processFailedTask message is consumed, skip task:{}", task.getBizId());
+            task.setStatus(1);
+            task.setModifiedTime(new Date());
+            taskDao.update(task);
+            return;
+        }
         //给用户发券
         boolean result = couponSendService.sendUserCouponSynWithLock(sendCouponTaskModel.getBatchId(), sendCouponTaskModel.getUserId());
         //更新任务的状态（1.失败了 重试次数+1 2.成功了 把状态改为已完成）
@@ -64,6 +74,12 @@ public class ScheduleTask {
             // 成功了 把状态改为已完成
             task.setStatus(1);
             log.info("consumeBatchCouponMessage success sendCouponTaskModel:{}", task.getBizParam());
+            //成功发券后写入幂等表
+            IdempotentTask idempotentTask = new IdempotentTask();
+            idempotentTask.setBizType(task.getBizType());
+            idempotentTask.setBizId(task.getBizId());
+            idempotentTask.setCreateTime(new Date());
+            idempotentTaskDao.insertIdempotentTask(idempotentTask);
         } else {
             // 失败了 重试次数+1
             task.setStatus(2);
